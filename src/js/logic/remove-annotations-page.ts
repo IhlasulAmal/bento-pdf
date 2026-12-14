@@ -5,7 +5,7 @@ import {
   loadPdfDocument,
   removeUnreferencedObjects,
 } from '../utils/load-pdf-document.js';
-import { escapeHtml } from '../utils/helpers.js';
+import { downloadFile, escapeHtml } from '../utils/helpers.js';
 
 import { trHtml, trText, onPageReady } from '../i18n/i18n.js';
 
@@ -51,15 +51,6 @@ function showAlert(
       if (callback) callback();
     });
   }
-}
-
-function downloadFile(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
 }
 
 function updateFileDisplay() {

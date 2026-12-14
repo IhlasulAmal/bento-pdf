@@ -49,12 +49,59 @@ export const dom = {
   warningConfirmBtn: document.getElementById('warning-confirm-btn'),
 };
 
+const ensureInlineLoaderSetup = (loaderModal: HTMLElement) => {
+  if (loaderModal.dataset.fpcInlineReady === 'true') return;
+  loaderModal.dataset.fpcInlineReady = 'true';
+
+  const uploaderCard =
+    document.getElementById('tool-uploader') ||
+    document.getElementById('uploader');
+
+  if (uploaderCard && loaderModal.parentElement !== uploaderCard) {
+    uploaderCard.appendChild(loaderModal);
+  }
+
+  loaderModal.classList.remove(
+    'fixed',
+    'inset-0',
+    'bg-black',
+    'bg-opacity-75',
+    'bg-opacity-90',
+    'z-50',
+    'flex',
+    'items-center',
+    'justify-center'
+  );
+  loaderModal.classList.add('fpc-inline-loader');
+
+  const innerCard = loaderModal.querySelector(
+    '.bg-gray-800'
+  ) as HTMLElement | null;
+  if (innerCard && !innerCard.querySelector('#fpc-cancel-process-btn')) {
+    const cancelBtn = document.createElement('button');
+    cancelBtn.type = 'button';
+    cancelBtn.id = 'fpc-cancel-process-btn';
+    cancelBtn.className = 'fpc-cancel-process-btn';
+    cancelBtn.textContent = 'Cancel Process';
+    cancelBtn.addEventListener('click', () => {
+      cancelBtn.disabled = true;
+      cancelBtn.textContent = 'Cancelling...';
+      hideLoader();
+      window.location.reload();
+    });
+    innerCard.appendChild(cancelBtn);
+  }
+};
+
 export const showLoader = (text = t('common.loading'), progress?: number) => {
+  const prevPreview = document.getElementById('fpc-result-preview');
+  if (prevPreview) prevPreview.remove();
   if (dom.loaderText) dom.loaderText.textContent = trText(text);
 
   // Add or update progress bar if progress is provided
   const loaderModal = dom.loaderModal;
   if (loaderModal) {
+    ensureInlineLoaderSetup(loaderModal);
     let progressBar = loaderModal.querySelector(
       '.loader-progress-bar'
     ) as HTMLElement;

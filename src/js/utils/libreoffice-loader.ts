@@ -74,6 +74,16 @@ export class LibreOfficeConverter {
 
     this.initializing = true;
     let progressCallback = onProgress; // Store original callback
+    let lokHeartbeatTimer: ReturnType<typeof setInterval> | null = null;
+    let sofficeWasmUrl = '';
+    let sofficeDataUrl = '';
+
+    const clearHeartbeat = () => {
+      if (lokHeartbeatTimer !== null) {
+        clearInterval(lokHeartbeatTimer);
+        lokHeartbeatTimer = null;
+      }
+    };
 
     try {
       progressCallback?.({
@@ -82,7 +92,7 @@ export class LibreOfficeConverter {
         message: trText('Loading conversion engine...'),
       });
 
-      const [sofficeWasmUrl, sofficeDataUrl] = await Promise.all([
+      [sofficeWasmUrl, sofficeDataUrl] = await Promise.all([
         fetchAsDecompressedUrl(
           `${this.basePath}soffice.wasm.gz`,
           'application/wasm'
@@ -92,6 +102,9 @@ export class LibreOfficeConverter {
           'application/octet-stream'
         ),
       ]);
+
+      let latestPercent = 50;
+      let lokStartTime = 0;
 
       this.converter = new WorkerBrowserConverter({
         sofficeJs: `${this.basePath}soffice.js`,
@@ -106,15 +119,38 @@ export class LibreOfficeConverter {
           message: string;
         }) => {
           if (progressCallback && !this.initialized) {
+            latestPercent = Math.max(latestPercent, Math.round(info.percent));
             const simplifiedMessage = trText(
               'Loading conversion engine ({{percent}}%)...',
-              { percent: Math.round(info.percent) }
+              { percent: latestPercent }
             );
             progressCallback({
               phase: info.phase as LoadProgress['phase'],
-              percent: info.percent,
+              percent: latestPercent,
               message: simplifiedMessage,
             });
+
+            if (latestPercent >= 69 && lokHeartbeatTimer === null) {
+              lokStartTime = Date.now();
+              lokHeartbeatTimer = setInterval(() => {
+                if (!progressCallback || this.initialized) {
+                  clearHeartbeat();
+                  return;
+                }
+                const elapsedSec = Math.max(
+                  1,
+                  Math.round((Date.now() - lokStartTime) / 1000)
+                );
+                if (latestPercent < 94) {
+                  latestPercent += 1;
+                }
+                progressCallback({
+                  phase: 'initializing',
+                  percent: latestPercent,
+                  message: `Initializing LibreOffice engine (${elapsedSec}s)...`,
+                });
+              }, 2000);
+            }
           }
         },
         onReady: () => {
@@ -125,7 +161,22 @@ export class LibreOfficeConverter {
         },
       });
 
-      await this.converter.initialize();
+      const INIT_TIMEOUT_MS = 60000;
+      await Promise.race([
+        this.converter.initialize(),
+        new Promise<never>((_, reject) =>
+          setTimeout(
+            () =>
+              reject(
+                new Error(
+                  'LibreOffice engine initialization timed out. Please click Convert again to retry.'
+                )
+              ),
+            INIT_TIMEOUT_MS
+          )
+        ),
+      ]);
+      clearHeartbeat();
       this.initialized = true;
 
       // Call completion message
@@ -137,7 +188,15 @@ export class LibreOfficeConverter {
 
       // Null out the callback to prevent any late-firing progress updates
       progressCallback = undefined;
+    } catch (err) {
+      clearHeartbeat();
+      await this.destroy().catch((): void => undefined);
+      converterInstance = null;
+      throw err;
     } finally {
+      clearHeartbeat();
+      if (sofficeWasmUrl) URL.revokeObjectURL(sofficeWasmUrl);
+      if (sofficeDataUrl) URL.revokeObjectURL(sofficeDataUrl);
       this.initializing = false;
     }
   }
@@ -210,7 +269,19 @@ export class LibreOfficeConverter {
 
   async destroy(): Promise<void> {
     if (this.converter) {
-      await this.converter.destroy();
+      const conv = this.converter as unknown as {
+        worker?: Worker | null;
+        destroy: () => Promise<void>;
+      };
+      await Promise.race([
+        conv.destroy().catch((): void => undefined),
+        new Promise<void>((resolve) => setTimeout(resolve, 400)),
+      ]);
+      try {
+        conv.worker?.terminate();
+      } catch {
+        // ignore worker termination errors
+      }
     }
     this.converter = null;
     this.initialized = false;

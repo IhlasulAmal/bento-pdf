@@ -1,3 +1,4 @@
+import './setup-pdf-worker.js';
 import createModule from '@neslinesli93/qpdf-wasm';
 import type { QpdfInstanceExtended } from '@/types';
 import { showLoader, hideLoader, showAlert } from '../ui.js';
@@ -71,7 +72,9 @@ export const formatBytes = (bytes: number, decimals = 1) => {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + ' ' + sizes[i];
 };
 
-export const downloadFile = (blob: Blob, filename: string): void => {
+const activePreviewUrls: string[] = [];
+
+export const triggerDirectDownload = (blob: Blob, filename: string): void => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
@@ -79,7 +82,236 @@ export const downloadFile = (blob: Blob, filename: string): void => {
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+};
+
+export const clearResultPreview = (): void => {
+  const existing = document.getElementById('fpc-result-preview');
+  if (existing) existing.remove();
+  while (activePreviewUrls.length > 0) {
+    const u = activePreviewUrls.pop();
+    if (u) URL.revokeObjectURL(u);
+  }
+};
+
+function getSavedResultPreviewColumns(): number {
+  try {
+    const val = Number(localStorage.getItem('fpc_preview_cols'));
+    if ([1, 2, 3, 4, 5].includes(val)) return val;
+  } catch {
+    // Ignore storage errors
+  }
+  return 3;
+}
+
+function renderPdfPreviewInto(blob: Blob, container: HTMLElement): void {
+  const loadingMsg = document.createElement('p');
+  loadingMsg.className = 'fpc-result-preview-loading';
+  loadingMsg.textContent = 'Rendering PDF preview...';
+  container.appendChild(loadingMsg);
+
+  blob
+    .arrayBuffer()
+    .then((buf) => getPDFDocument(new Uint8Array(buf)).promise)
+    .then(async (pdf) => {
+      loadingMsg.remove();
+      const meta = document.createElement('div');
+      meta.className = 'fpc-result-pdf-meta';
+      meta.textContent = `${pdf.numPages} page${pdf.numPages > 1 ? 's' : ''} ready`;
+      container.appendChild(meta);
+
+      const scrollWrap = document.createElement('div');
+      scrollWrap.className = 'fpc-upload-preview-scroll';
+
+      const pagesWrap = document.createElement('div');
+      pagesWrap.className = 'fpc-preview-grid fpc-result-pdf-grid';
+      pagesWrap.style.setProperty(
+        '--fpc-preview-cols',
+        String(getSavedResultPreviewColumns())
+      );
+      scrollWrap.appendChild(pagesWrap);
+      container.appendChild(scrollWrap);
+
+      for (let pageNum = 1; pageNum <= pdf.numPages; pageNum++) {
+        const page = await pdf.getPage(pageNum);
+        const baseVp = page.getViewport({ scale: 1 });
+        const scale = Math.min(1.4, Math.max(0.6, 480 / baseVp.width));
+        const vp = page.getViewport({ scale });
+
+        const item = document.createElement('div');
+        item.className = 'fpc-preview-item';
+
+        const canvas = document.createElement('canvas');
+        canvas.className = 'fpc-preview-thumb-canvas';
+        canvas.width = Math.max(1, Math.floor(vp.width));
+        canvas.height = Math.max(1, Math.floor(vp.height));
+
+        const label = document.createElement('div');
+        label.className = 'fpc-preview-item-label';
+        label.textContent = `Halaman ${pageNum}`;
+
+        item.append(canvas, label);
+        pagesWrap.appendChild(item);
+
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          await page.render({ canvasContext: ctx, canvas, viewport: vp })
+            .promise;
+        }
+      }
+    })
+    .catch(() => {
+      loadingMsg.textContent = 'Preview ready for download.';
+    });
+}
+
+export const downloadFile = (blob: Blob, filename: string): void => {
+  const host =
+    document.getElementById('tool-uploader') ||
+    document.getElementById('uploader');
+
+  if (!host) {
+    triggerDirectDownload(blob, filename);
+    return;
+  }
+
+  let previewCard = document.getElementById('fpc-result-preview');
+  if (!previewCard) {
+    previewCard = document.createElement('div');
+    previewCard.id = 'fpc-result-preview';
+    previewCard.className = 'fpc-result-preview';
+
+    const header = document.createElement('div');
+    header.className = 'fpc-result-header';
+
+    const leftWrap = document.createElement('div');
+    leftWrap.className = 'fpc-result-header-left';
+
+    const badge = document.createElement('span');
+    badge.className = 'fpc-result-badge';
+    badge.textContent = 'Ready to Download';
+
+    const title = document.createElement('h3');
+    title.className = 'fpc-result-title';
+    title.textContent = 'Result Preview';
+
+    leftWrap.append(badge, title);
+
+    const colControls = document.createElement('div');
+    colControls.className = 'fpc-upload-preview-controls';
+    const colLabel = document.createElement('span');
+    colLabel.className = 'fpc-preview-col-label';
+    colLabel.textContent = 'Tampilan:';
+    const colGroup = document.createElement('div');
+    colGroup.className = 'fpc-preview-col-group';
+    const currentCols = getSavedResultPreviewColumns();
+
+    [1, 2, 3, 4, 5].forEach((n) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = `fpc-preview-col-btn${n === currentCols ? ' is-active' : ''}`;
+      btn.textContent = String(n);
+      btn.dataset.cols = String(n);
+      btn.title = `Tampilkan ${n} per baris`;
+      btn.addEventListener('click', () => {
+        try {
+          localStorage.setItem('fpc_preview_cols', String(n));
+        } catch {
+          // Ignore storage errors
+        }
+        colGroup.querySelectorAll('.fpc-preview-col-btn').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        previewCard!
+          .querySelectorAll<HTMLElement>('.fpc-result-pdf-grid')
+          .forEach((grid) => {
+            grid.style.setProperty('--fpc-preview-cols', String(n));
+          });
+      });
+      colGroup.appendChild(btn);
+    });
+
+    colControls.append(colLabel, colGroup);
+    header.append(leftWrap, colControls);
+
+    const itemsWrap = document.createElement('div');
+    itemsWrap.id = 'fpc-result-items';
+    itemsWrap.className = 'fpc-result-items';
+
+    previewCard.append(header, itemsWrap);
+    host.appendChild(previewCard);
+    previewCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  const itemsWrap = previewCard.querySelector(
+    '#fpc-result-items'
+  ) as HTMLElement;
+  const item = document.createElement('div');
+  item.className = 'fpc-result-item';
+
+  const fileUrl = URL.createObjectURL(blob);
+  activePreviewUrls.push(fileUrl);
+
+  const metaRow = document.createElement('div');
+  metaRow.className = 'fpc-result-item-meta';
+  const nameEl = document.createElement('span');
+  nameEl.className = 'fpc-result-filename';
+  nameEl.textContent = filename;
+  const sizeEl = document.createElement('span');
+  sizeEl.className = 'fpc-result-filesize';
+  sizeEl.textContent = formatBytes(blob.size);
+  metaRow.append(nameEl, sizeEl);
+
+  const previewBox = document.createElement('div');
+  previewBox.className = 'fpc-result-preview-box';
+
+  const lower = filename.toLowerCase();
+  const isPdf = blob.type === 'application/pdf' || lower.endsWith('.pdf');
+  const isImg =
+    blob.type.startsWith('image/') ||
+    /\.(png|jpe?g|webp|gif|bmp|svg)$/i.test(lower);
+
+  if (isPdf) {
+    renderPdfPreviewInto(blob, previewBox);
+  } else if (isImg) {
+    const img = document.createElement('img');
+    img.src = fileUrl;
+    img.alt = filename;
+    img.className = 'fpc-result-img-preview';
+    previewBox.appendChild(img);
+  } else {
+    const info = document.createElement('p');
+    info.className = 'fpc-result-preview-loading';
+    info.textContent = `File "${filename}" (${formatBytes(blob.size)}) is ready to download.`;
+    previewBox.appendChild(info);
+  }
+
+  const actionsRow = document.createElement('div');
+  actionsRow.className = 'fpc-result-actions';
+
+  const dlBtn = document.createElement('button');
+  dlBtn.type = 'button';
+  dlBtn.className = 'fpc-result-download-btn';
+  dlBtn.textContent = `Download ${filename}`;
+  dlBtn.addEventListener('click', () => {
+    triggerDirectDownload(blob, filename);
+  });
+  actionsRow.appendChild(dlBtn);
+
+  if (isPdf || isImg) {
+    const openBtn = document.createElement('a');
+    openBtn.href = fileUrl;
+    openBtn.target = '_blank';
+    openBtn.rel = 'noopener noreferrer';
+    openBtn.className = 'fpc-result-open-btn';
+    openBtn.textContent = 'Open Full Preview';
+    actionsRow.appendChild(openBtn);
+  }
+
+  item.append(metaRow, previewBox, actionsRow);
+  itemsWrap.appendChild(item);
+
+  previewCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
 };
 
 export const readFileAsArrayBuffer = (

@@ -494,6 +494,12 @@ export async function refreshMergeUI() {
   if (!fileModeBtn || !pageModeBtn || !filePanel || !pagePanel || !fileList)
     return;
 
+  const countBadge = document.getElementById('fpc-merge-file-count');
+  if (countBadge) {
+    countBadge.textContent = String(state.files.length);
+  }
+
+  fileList.className = 'fpc-merge-grid';
   fileList.textContent = ''; // Clear list safely
   (state.files as File[]).forEach((f, index) => {
     const fileKey = `${index}_${f.name}`;
@@ -502,51 +508,30 @@ export async function refreshMergeUI() {
     const safeFileName = fileKey.replace(/[^a-zA-Z0-9]/g, '_');
 
     const li = document.createElement('li');
-    li.className =
-      'bg-gray-700 p-3 rounded-lg border border-gray-600 hover:border-indigo-500 transition-colors';
+    li.className = 'fpc-merge-doc-card';
     li.dataset.fileName = fileKey;
 
-    const mainDiv = document.createElement('div');
-    mainDiv.className = 'flex items-center justify-between';
+    // Top bar: page count pill + drag handle + delete button
+    const topBar = document.createElement('div');
+    topBar.className = 'fpc-merge-card-top';
 
-    const nameSpan = document.createElement('span');
-    nameSpan.className = 'truncate font-medium text-white flex-1 mr-2';
-    nameSpan.title = f.name;
-    nameSpan.textContent = f.name;
+    const pagesBadge = document.createElement('span');
+    pagesBadge.className = 'fpc-merge-pages-pill';
+    pagesBadge.textContent =
+      typeof pageCount === 'number' ? `${pageCount}p` : 'PDF';
+
+    const topActions = document.createElement('div');
+    topActions.className = 'flex items-center gap-1';
 
     const dragHandle = document.createElement('div');
-    dragHandle.className =
-      'drag-handle cursor-move text-gray-400 hover:text-white p-1 rounded transition-colors';
-    dragHandle.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="19" r="1"/></svg>`; // Safe: static content
-
-    mainDiv.append(nameSpan, dragHandle);
-
-    const rangeDiv = document.createElement('div');
-    rangeDiv.className = 'mt-2 flex items-center gap-2';
-
-    const inputWrapper = document.createElement('div');
-    inputWrapper.className = 'flex-1';
-
-    const label = document.createElement('label');
-    label.htmlFor = `range-${safeFileName}`;
-    label.className = 'text-xs text-gray-400';
-    label.textContent = trText('Pages (e.g., 1-3, 5) - Total: {{pageCount}}', {
-      pageCount,
-    });
-
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.id = `range-${safeFileName}`;
-    input.className =
-      'w-full bg-gray-800 border border-gray-600 text-white rounded-md p-2 text-sm mt-1 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors';
-    input.placeholder = trText('Leave blank for all pages');
-
-    inputWrapper.append(label, input);
+    dragHandle.className = 'drag-handle fpc-merge-icon-btn cursor-move';
+    dragHandle.title = trText('Drag to reorder');
+    dragHandle.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="5" r="1"/><circle cx="15" cy="5" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="19" r="1"/><circle cx="15" cy="19" r="1"/></svg>`; // Safe: static content
 
     const deleteBtn = document.createElement('button');
-    deleteBtn.className =
-      'text-red-400 hover:text-red-300 p-2 flex-shrink-0 self-end';
-    deleteBtn.innerHTML = '<i data-lucide="trash-2" class="w-4 h-4"></i>';
+    deleteBtn.type = 'button';
+    deleteBtn.className = 'fpc-merge-icon-btn fpc-merge-del-btn';
+    deleteBtn.innerHTML = '<i data-lucide="x" class="w-3.5 h-3.5"></i>';
     deleteBtn.title = trText('Remove file');
     deleteBtn.onclick = (e) => {
       e.stopPropagation();
@@ -557,8 +542,63 @@ export async function refreshMergeUI() {
       updateUI();
     };
 
-    rangeDiv.append(inputWrapper, deleteBtn);
-    li.append(mainDiv, rangeDiv);
+    topActions.append(dragHandle, deleteBtn);
+    topBar.append(pagesBadge, topActions);
+
+    // Center: rendered 1st-page PDF thumbnail
+    const thumbWrap = document.createElement('div');
+    thumbWrap.className = 'fpc-merge-thumb-wrap';
+
+    if (doc) {
+      const canvas = document.createElement('canvas');
+      canvas.className = 'fpc-merge-thumb-canvas';
+      thumbWrap.appendChild(canvas);
+
+      doc
+        .getPage(1)
+        .then((page) => {
+          const baseVp = page.getViewport({ scale: 1 });
+          const scale = Math.min(150 / baseVp.width, 190 / baseVp.height);
+          const vp = page.getViewport({ scale });
+          canvas.width = Math.max(1, Math.floor(vp.width));
+          canvas.height = Math.max(1, Math.floor(vp.height));
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            return page.render({ canvasContext: ctx, canvas, viewport: vp })
+              .promise;
+          }
+          return undefined;
+        })
+        .catch(() => {
+          // Fallback silently if thumbnail render fails
+        });
+    }
+
+    // Filename
+    const nameSpan = document.createElement('div');
+    nameSpan.className = 'fpc-merge-filename';
+    nameSpan.title = f.name;
+    nameSpan.textContent = f.name;
+
+    // Compact page range input
+    const rangeDiv = document.createElement('div');
+    rangeDiv.className = 'fpc-merge-range-wrap';
+
+    const label = document.createElement('label');
+    label.htmlFor = `range-${safeFileName}`;
+    label.className = 'sr-only';
+    label.textContent = trText('Pages (e.g., 1-3, 5) - Total: {{pageCount}}', {
+      pageCount,
+    });
+
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.id = `range-${safeFileName}`;
+    input.className = 'fpc-merge-range-input';
+    input.placeholder = trText('Pages: all (e.g. 1-3)');
+
+    rangeDiv.append(label, input);
+    li.append(topBar, thumbWrap, nameSpan, rangeDiv);
     fileList.appendChild(li);
   });
 

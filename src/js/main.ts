@@ -1,6 +1,7 @@
 import './utils/map-upsert-polyfill.js';
 import './utils/setup-pdf-worker.js';
 import { categories } from './config/tools.js';
+import { ILOVEPDF_ICONS } from './config/ilovepdf-icons.js';
 import { dom, switchView, hideAlert } from './ui.js';
 import { ShortcutsManager } from './logic/shortcuts.js';
 import { createIcons, icons } from 'lucide';
@@ -326,9 +327,13 @@ const init = async () => {
     dom.toolGrid.textContent = '';
 
     let collapsedCategories: string[] = [];
+    let hasStoredCollapsed = false;
     try {
       const stored = getStoredItem('collapsedCategories');
-      if (stored) collapsedCategories = JSON.parse(stored);
+      if (stored) {
+        collapsedCategories = JSON.parse(stored);
+        hasStoredCollapsed = true;
+      }
     } catch {
       removeStoredItem('collapsedCategories');
     }
@@ -585,13 +590,31 @@ const init = async () => {
         toolCard.dataset.toolId = getToolId(tool);
       }
 
-      const icon = document.createElement('i');
-      icon.className = 'w-10 h-10 mb-3 text-indigo-400';
-
-      if (tool.icon.startsWith('ph-')) {
-        icon.className = `ph ${tool.icon} text-4xl mb-3 text-indigo-400`;
+      const svgMarkup = ILOVEPDF_ICONS[tool.name];
+      let iconEl: HTMLElement;
+      if (svgMarkup) {
+        const span = document.createElement('span');
+        span.className = 'ilovepdf-icon-wrap mb-2';
+        span.setAttribute('aria-hidden', 'true');
+        const parsed = new DOMParser().parseFromString(
+          svgMarkup,
+          'image/svg+xml'
+        );
+        const svgNode = parsed.documentElement;
+        if (svgNode && svgNode.nodeName.toLowerCase() === 'svg') {
+          span.appendChild(document.importNode(svgNode, true));
+        }
+        iconEl = span;
       } else {
-        icon.setAttribute('data-lucide', tool.icon);
+        const icon = document.createElement('i');
+        icon.className = 'w-10 h-10 mb-3 text-indigo-400';
+
+        if (tool.icon.startsWith('ph-')) {
+          icon.className = `ph ${tool.icon} text-4xl mb-3 text-indigo-400`;
+        } else {
+          icon.setAttribute('data-lucide', tool.icon);
+        }
+        iconEl = icon;
       }
 
       const toolName = document.createElement('h3');
@@ -599,7 +622,7 @@ const init = async () => {
       const toolKey = toolTranslationKeys[tool.name];
       toolName.textContent = toolKey ? t(`${toolKey}.name`) : tool.name;
 
-      toolCard.append(icon, toolName);
+      toolCard.append(iconEl, toolName);
 
       if (tool.subtitle) {
         const toolSubtitle = document.createElement('p');
@@ -626,16 +649,33 @@ const init = async () => {
       header.className = 'category-header';
       header.type = 'button';
 
+      const catIconMap: Record<string, string> = {
+        'Popular Tools': 'ph-flame',
+        'Edit & Annotate': 'ph-pencil-simple',
+        'Convert to PDF': 'ph-file-arrow-up',
+        'Convert from PDF': 'ph-file-arrow-down',
+        'Organize & Manage': 'ph-stack',
+        'Optimize & Repair': 'ph-wrench',
+        'Secure PDF': 'ph-shield-check',
+      };
+      const catIcon = document.createElement('i');
+      catIcon.className = `ph ${catIconMap[category.name] || 'ph-folder'} fpc-cat-header-icon`;
+      catIcon.setAttribute('aria-hidden', 'true');
+
       const title = document.createElement('span');
       const categoryKey = categoryTranslationKeys[category.name];
       title.textContent = categoryKey ? t(categoryKey) : category.name;
+
+      const countBadge = document.createElement('span');
+      countBadge.className = 'fpc-cat-count-badge';
+      countBadge.textContent = `${category.tools.length} tools`;
 
       const chevron = document.createElement('i');
       chevron.setAttribute('data-lucide', 'chevron-down');
       chevron.className =
         'category-chevron w-5 h-5 text-gray-400 transition-transform duration-300';
 
-      header.append(title, chevron);
+      header.append(catIcon, title, countBadge, chevron);
 
       const toolsContainer = document.createElement('div');
       toolsContainer.className =
@@ -690,9 +730,122 @@ const init = async () => {
       return categoryGroup;
     }
 
+    if (!hasStoredCollapsed) {
+      collapsedCategories = filteredCategories
+        .filter((c) => c.name !== 'Popular Tools')
+        .map((c) => c.name);
+    }
+
     filteredCategories.forEach((category) => {
       dom.toolGrid.appendChild(createCategoryGroup(category));
     });
+
+    // Horizontal Category Filter Tabs (Option 1)
+    let activeCategoryTab = filteredCategories[0]?.name || '__all__';
+    const gridViewEl = document.getElementById('grid-view');
+    let categoryTabsBar: HTMLDivElement | null = null;
+
+    function applyCategoryTabFilter(selectedName: string) {
+      activeCategoryTab = selectedName;
+      const groups = dom.toolGrid.querySelectorAll(':scope > .category-group');
+      groups.forEach((group, idx) => {
+        const catName = filteredCategories[idx]?.name || '';
+        const shouldShow =
+          selectedName === '__all__' || catName === selectedName;
+        (group as HTMLElement).style.display = shouldShow ? '' : 'none';
+        if (shouldShow) {
+          group.classList.remove('collapsed');
+          const toolsEl = group.querySelector(
+            '.category-tools'
+          ) as HTMLElement | null;
+          if (toolsEl) {
+            toolsEl.style.maxHeight = 'none';
+            toolsEl.style.overflow = 'visible';
+          }
+        }
+      });
+
+      if (categoryTabsBar) {
+        categoryTabsBar
+          .querySelectorAll<HTMLButtonElement>('.fpc-cat-tab')
+          .forEach((btn) => {
+            const isActive = btn.dataset.category === selectedName;
+            btn.classList.toggle('is-active', isActive);
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+          });
+      }
+    }
+
+    if (gridViewEl && filteredCategories.length > 0) {
+      categoryTabsBar = document.createElement('div');
+      categoryTabsBar.id = 'fpc-category-tabs';
+      categoryTabsBar.className = 'fpc-cat-tabs';
+      categoryTabsBar.setAttribute('role', 'tablist');
+      categoryTabsBar.setAttribute('aria-label', 'Tool Categories');
+
+      const tabIconMap: Record<string, string> = {
+        'Popular Tools': 'ph-flame',
+        'Edit & Annotate': 'ph-pencil-simple',
+        'Convert to PDF': 'ph-file-arrow-up',
+        'Convert from PDF': 'ph-file-arrow-down',
+        'Organize & Manage': 'ph-stack',
+        'Optimize & Repair': 'ph-wrench',
+        'Secure PDF': 'ph-shield-check',
+      };
+
+      const makeTabBtn = (
+        catKeyName: string,
+        label: string,
+        iconClass: string,
+        count: number
+      ) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'fpc-cat-tab';
+        btn.dataset.category = catKeyName;
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', 'false');
+
+        const icon = document.createElement('i');
+        icon.className = `ph ${iconClass}`;
+        icon.setAttribute('aria-hidden', 'true');
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = label;
+
+        const countSpan = document.createElement('span');
+        countSpan.className = 'fpc-cat-tab-count';
+        countSpan.textContent = String(count);
+
+        btn.append(icon, textSpan, countSpan);
+        btn.addEventListener('click', () => {
+          applyCategoryTabFilter(catKeyName);
+        });
+        return btn;
+      };
+
+      let totalToolsCount = 0;
+      filteredCategories.forEach((cat) => {
+        totalToolsCount += cat.tools.length;
+        const trKey = categoryTranslationKeys[cat.name];
+        const label = trKey ? t(trKey) : cat.name;
+        categoryTabsBar!.appendChild(
+          makeTabBtn(
+            cat.name,
+            label,
+            tabIconMap[cat.name] || 'ph-folder',
+            cat.tools.length
+          )
+        );
+      });
+
+      categoryTabsBar.appendChild(
+        makeTabBtn('__all__', 'All Tools', 'ph-squares-four', totalToolsCount)
+      );
+
+      gridViewEl.parentElement?.insertBefore(categoryTabsBar, gridViewEl);
+      applyCategoryTabFilter(activeCategoryTab);
+    }
 
     const searchBar = document.getElementById('search-bar');
 
@@ -715,14 +868,25 @@ const init = async () => {
       if (!searchTerm) {
         searchResultsContainer.classList.add('hidden');
         searchResultsContainer.innerHTML = '';
+        if (categoryTabsBar) {
+          categoryTabsBar.style.display = '';
+          applyCategoryTabFilter(activeCategoryTab);
+        } else {
+          categoryGroups.forEach((group) => {
+            (group as HTMLElement).style.display = '';
+          });
+        }
         categoryGroups.forEach((group) => {
-          (group as HTMLElement).style.display = '';
           const toolCards = group.querySelectorAll('.tool-card');
           toolCards.forEach((card) => {
             (card as HTMLElement).style.display = '';
           });
         });
         return;
+      }
+
+      if (categoryTabsBar) {
+        categoryTabsBar.style.display = 'none';
       }
 
       categoryGroups.forEach((group) => {

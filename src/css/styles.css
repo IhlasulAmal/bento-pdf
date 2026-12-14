@@ -1,7 +1,9 @@
-@import '@fontsource/dm-sans/400.css';
-@import '@fontsource/dm-sans/500.css';
-@import '@fontsource/dm-sans/600.css';
-@import '@fontsource/dm-sans/700.css';
+@import '@fontsource/open-sans/400.css';
+@import '@fontsource/open-sans/500.css';
+@import '@fontsource/open-sans/600.css';
+@import '@fontsource/open-sans/700.css';
+@import '@fontsource/montserrat/600.css';
+@import '@fontsource/montserrat/700.css';
 @import '@fontsource/dancing-script/400.css';
 @import '@fontsource/great-vibes/400.css';
 @import '@fontsource/kalam/300.css';
@@ -16,9 +18,12 @@
 @import '@fontsource/cedarville-cursive/400.css';
 @import 'cropperjs/dist/cropper.css';
 @import 'tailwindcss';
+@import './freepdf-menu.css';
 
 @theme {
-  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Open Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-display:
+    'Montserrat', 'Open Sans', ui-sans-serif, system-ui, sans-serif;
   --font-dancing: 'Dancing Script', cursive;
   --font-vibes: 'Great Vibes', cursive;
   --font-kalam: 'Kalam', cursive;
@@ -29,11 +34,11 @@
   --color-gray-800: rgb(42, 42, 42);
   --color-gray-700: rgb(56, 56, 56);
   --color-gray-600: rgb(68, 68, 68);
-  --color-indigo-300: #a5b4fc;
-  --color-indigo-400: #818cf8;
-  --color-indigo-500: #6366f1;
-  --color-indigo-600: #6366f1;
-  --color-indigo-700: #4f46e5;
+  --color-indigo-300: #0e5a8a;
+  --color-indigo-400: #0e5a8a;
+  --color-indigo-500: #073c64;
+  --color-indigo-600: #073c64;
+  --color-indigo-700: #052b49;
 }
 
 @layer base {
@@ -44,7 +49,8 @@
 }
 
 @theme {
-  --font-sans: 'DM Sans', ui-sans-serif, system-ui;
+  --font-sans: 'Open Sans', ui-sans-serif, system-ui;
+  --font-display: 'Montserrat', 'Open Sans', ui-sans-serif, system-ui;
   --font-dancing: 'Dancing Script', cursive;
   --font-vibes: 'Great Vibes', cursive;
   --font-kalam: 'Kalam', cursive;
@@ -58,7 +64,7 @@ html {
 }
 
 body {
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Open Sans', sans-serif;
   background-color: rgb(34, 34, 34);
   color: #d1d5db;
 }
@@ -82,7 +88,7 @@ body {
   box-shadow:
     0 10px 15px -3px rgba(0, 0, 0, 0.2),
     0 4px 6px -2px rgba(0, 0, 0, 0.1);
-  border-color: #6366f1;
+  border-color: #073c64;
 }
 
 .category-header {
@@ -107,11 +113,11 @@ body {
 }
 
 .category-header:hover {
-  color: #818cf8;
+  color: #0e5a8a;
 }
 
 .category-header:hover .category-chevron {
-  color: #818cf8;
+  color: #0e5a8a;
 }
 
 .category-tools {
@@ -189,7 +195,7 @@ body {
 }
 
 .tool-fav-btn:focus-visible {
-  outline: 2px solid #a5b4fc;
+  outline: 2px solid #0e5a8a;
   outline-offset: 0;
 }
 
@@ -271,7 +277,7 @@ body {
   }
 
   .tool-fav-hint-label {
-    color: var(--lp-accent-3, #a5b4fc);
+    color: var(--lp-accent-3, #0e5a8a);
     font-weight: 600;
   }
 
@@ -393,7 +399,7 @@ input[type='file']::file-selector-button {
 /* Style for drag-and-drop placeholder */
 .sortable-ghost {
   opacity: 0.4;
-  border: 2px dashed #6366f1;
+  border: 2px dashed #073c64;
 }
 
 #embed-pdf-container > div {
@@ -477,7 +483,7 @@ footer a {
 }
 
 .cta-button {
-  background-color: #6366f1;
+  background-color: #073c64;
   /* indigo-600 */
   color: white;
   font-weight: 600;
@@ -488,7 +494,7 @@ footer a {
 }
 
 .cta-button:hover {
-  background-color: #4f46e5;
+  background-color: #052b49;
   /* indigo-700 */
 }
 
@@ -523,7 +529,7 @@ footer a {
 
 .section-divider {
   height: 1px;
-  background: linear-gradient(to right, transparent, #6366f1, transparent);
+  background: linear-gradient(to right, transparent, #073c64, transparent);
   /* Fades from transparent to indigo and back */
   margin: 2rem auto;
   /* my-16 */
@@ -538,7 +544,7 @@ footer a {
   /* py-3 px-8 */
   border-radius: 0.5rem;
   /* rounded-lg */
-  background-image: linear-gradient(to bottom, #6366f1, #6366f1);
+  background-image: linear-gradient(to bottom, #073c64, #073c64);
   /* from-indigo-500 to-indigo-600 */
   color: #ffffff;
   /* text-white */
@@ -560,7 +566,7 @@ footer a {
   outline-offset: 2px;
   box-shadow:
     0 0 0 2px #222222,
-    0 0 0 4px #818cf8;
+    0 0 0 4px #0e5a8a;
   /* focus:ring-2 focus:ring-offset-2 focus:ring-offset-gray-900 focus:ring-indigo-400 */
 }
 
@@ -578,7 +584,7 @@ footer a {
   /* h-16 */
   border: 5px solid #383838;
   /* border-gray-700 */
-  border-bottom-color: #6366f1;
+  border-bottom-color: #073c64;
   /* border-indigo-600 */
   border-radius: 50%;
   display: inline-block;
@@ -608,7 +614,7 @@ footer a {
 
 /* Highlight for selected signature in the saved list */
 .saved-signature.selected {
-  border-color: #6366f1;
+  border-color: #073c64;
   /* indigo-600 */
   box-shadow: 0 0 10px rgba(79, 70, 229, 0.5);
 }
@@ -635,7 +641,7 @@ footer a {
 }
 
 .faq-item.open .faq-question {
-  color: #818cf8;
+  color: #0e5a8a;
   /* indigo-400 */
 }
 
@@ -812,8 +818,8 @@ button:disabled,
 
 .shortcut-input:focus {
   outline: none;
-  border-color: #6366f1;
-  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.2);
+  border-color: #073c64;
+  box-shadow: 0 0 0 2px rgba(7, 60, 100, 0.2);
 }
 
 /* Custom Scrollbar for Modal Content */
@@ -1401,9 +1407,9 @@ details > summary .icon {
     border: none;
     background: conic-gradient(
       from 0turn,
-      rgba(99, 102, 241, 0) 0deg,
-      rgba(99, 102, 241, 0.15) 90deg,
-      rgba(99, 102, 241, 0.6) 240deg,
+      rgba(7, 60, 100, 0) 0deg,
+      rgba(7, 60, 100, 0.15) 90deg,
+      rgba(7, 60, 100, 0.6) 240deg,
       rgb(99, 102, 241) 350deg
     );
     mask: radial-gradient(
@@ -1823,7 +1829,7 @@ details > summary .icon {
 }
 
 .faq-d[open] .faq-d-q {
-  color: #a5b4fc;
+  color: #0e5a8a;
 }
 
 .faq-d-icon {
@@ -1838,7 +1844,7 @@ details > summary .icon {
 
 .faq-d[open] .faq-d-icon {
   transform: rotate(45deg);
-  color: #818cf8;
+  color: #0e5a8a;
 }
 
 .faq-d-a {

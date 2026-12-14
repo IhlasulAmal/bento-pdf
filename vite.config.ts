@@ -796,6 +796,7 @@ export default defineConfig(({ command }) => {
       },
     },
     build: {
+      chunkSizeWarningLimit: 1600,
       rollupOptions: {
         input: {
           main:

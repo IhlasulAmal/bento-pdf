@@ -1,190 +1,921 @@
-{{#if simpleMode}} {{> navbar-simple}} {{else}}
-<nav class="bg-gray-900 border-b border-white/10 sticky top-0 z-30">
-  <div class="container mx-auto px-4">
-    <div class="flex justify-between items-center h-16">
-      <div
-        class="flex-shrink-0 flex items-center cursor-pointer"
-        id="home-logo"
-      >
+<header class="fpc-header" id="fpc-header">
+  <nav class="fpc-header-inner" aria-label="Main navigation">
+    <div class="fpc-nav-left">
+      <!-- Brand Logo -->
+      <a href="{{baseUrl}}" class="fpc-brand" id="home-logo">
         <img
           id="nav-logo"
           src="{{baseUrl}}{{#if brandLogo}}{{brandLogo}}{{else}}images/favicon-no-bg.svg{{/if}}"
-          alt="{{#if brandName}}{{brandName}}{{else}}Bento PDF{{/if}} Logo"
-          class="h-8 w-8"
+          alt="{{#if brandName}}{{brandName}}{{else}}BentoPDF{{/if}} Logo"
         />
-        <span id="nav-brand" class="text-white font-bold text-xl ml-2">
-          <a href="/">{{#if brandName}}{{brandName}}{{else}}BentoPDF{{/if}}</a>
-        </span>
-      </div>
-
-      <!-- Desktop Navigation -->
-      <div
-        class="hidden lg:flex flex-1 items-center justify-center space-x-2 xl:space-x-8"
-      >
-        <a href="/" class="nav-link" data-i18n="nav.home">Home</a>
-        <a href="/about" class="nav-link" data-i18n="nav.about">About</a>
-        <a href="/contact" class="nav-link" data-i18n="nav.contact">Contact</a>
-        <a href="/licensing" class="nav-link" data-i18n="nav.licensing"
-          >Licensing</a
+        <span id="nav-brand"
+          >{{#if brandName}}{{brandName}}{{else}}BentoPDF{{/if}}</span
         >
-        <div class="nav-products">
+      </a>
+
+      <!-- Desktop Navigation (iLovePDF 5-item layout with icons) -->
+      <div class="fpc-desktop-nav">
+        <a
+          href="{{baseUrl}}merge-pdf.html"
+          class="fpc-ilove-link"
+          data-nav-match="merge-pdf"
+        >
+          <svg
+            class="fpc-nav-ico"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <rect x="3" y="3" width="8" height="8" rx="1.5" />
+            <rect x="13" y="13" width="8" height="8" rx="1.5" />
+            <path d="M11 7h2a4 4 0 0 1 4 4v2" />
+          </svg>
+          <span>MERGE PDF</span>
+        </a>
+        <a
+          href="{{baseUrl}}split-pdf.html"
+          class="fpc-ilove-link"
+          data-nav-match="split-pdf"
+        >
+          <svg
+            class="fpc-nav-ico"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="6" cy="6" r="3" />
+            <circle cx="6" cy="18" r="3" />
+            <line x1="20" y1="4" x2="8.12" y2="15.88" />
+            <line x1="14.47" y1="14.48" x2="20" y2="20" />
+            <line x1="8.12" y1="8.12" x2="12" y2="12" />
+          </svg>
+          <span>SPLIT PDF</span>
+        </a>
+        <a
+          href="{{baseUrl}}compress-pdf.html"
+          class="fpc-ilove-link"
+          data-nav-match="compress-pdf"
+        >
+          <svg
+            class="fpc-nav-ico"
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <polyline points="4 14 10 14 10 20" />
+            <polyline points="20 10 14 10 14 4" />
+            <line x1="14" y1="10" x2="21" y2="3" />
+            <line x1="3" y1="21" x2="10" y2="14" />
+          </svg>
+          <span>COMPRESS PDF</span>
+        </a>
+
+        <div class="fpc-dropdown-wrap">
           <button
-            id="products-menu-button"
+            id="fpc-convert-btn"
             type="button"
-            class="nav-link nav-products-trigger"
+            class="fpc-ilove-link fpc-ilove-trigger"
             aria-haspopup="true"
             aria-expanded="false"
-            aria-controls="products-menu"
+            aria-controls="fpc-convert-menu"
           >
-            <span>Products</span>
-            <i data-lucide="chevron-down" class="nav-products-chevron"></i>
+            <svg
+              class="fpc-nav-ico"
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M17 3l4 4-4 4" />
+              <path d="M3 7h18" />
+              <path d="M7 21l-4-4 4-4" />
+              <path d="M21 17H3" />
+            </svg>
+            <span>CONVERT PDF</span>
+            <svg
+              class="fpc-chevron"
+              width="12"
+              height="12"
+              viewBox="0 0 12 12"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M2.5 4.5L6 8L9.5 4.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
           </button>
-          <div id="products-menu" class="nav-products-menu" role="menu" hidden>
-            <a href="/kura" role="menuitem">
-              <span class="nav-product-text">
-                <b>Kura</b>
-                <small>PDF/A, PDF/UA and PDF/X conversion engine.</small>
-              </span>
-            </a>
-            <a href="/hyper-compress" role="menuitem">
-              <span class="nav-product-text">
-                <b>Hyper Compress</b>
-                <small>Content-preserving PDF compression engine.</small>
-              </span>
-            </a>
+
+          <!-- 2-Column Convert PDF Dropdown -->
+          <div id="fpc-convert-menu" class="fpc-convert-menu" hidden>
+            <div class="fpc-convert-inner">
+              <div>
+                <h3 class="fpc-mega-col-title">Convert to PDF</h3>
+                <ul class="fpc-mega-list">
+                  <li>
+                    <a href="{{baseUrl}}jpg-to-pdf.html" class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-jpg-to-pdf"
+                        aria-hidden="true"
+                      ></span
+                      ><span>JPG to PDF</span></a
+                    >
+                  </li>
+                  <li>
+                    <a href="{{baseUrl}}word-to-pdf.html" class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-word-to-pdf"
+                        aria-hidden="true"
+                      ></span
+                      ><span>WORD to PDF</span></a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="{{baseUrl}}powerpoint-to-pdf.html"
+                      class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-powerpoint-to-pdf"
+                        aria-hidden="true"
+                      ></span
+                      ><span>POWERPOINT to PDF</span></a
+                    >
+                  </li>
+                  <li>
+                    <a href="{{baseUrl}}excel-to-pdf.html" class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-excel-to-pdf"
+                        aria-hidden="true"
+                      ></span
+                      ><span>EXCEL to PDF</span></a
+                    >
+                  </li>
+                  <li>
+                    <a href="{{baseUrl}}png-to-pdf.html" class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-jpg-to-pdf"
+                        aria-hidden="true"
+                      ></span
+                      ><span>PNG to PDF</span></a
+                    >
+                  </li>
+                  <li>
+                    <a href="{{baseUrl}}heic-to-pdf.html" class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-jpg-to-pdf"
+                        aria-hidden="true"
+                      ></span
+                      ><span>HEIC to PDF</span></a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="{{baseUrl}}markdown-to-pdf.html"
+                      class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-word-to-pdf"
+                        aria-hidden="true"
+                      ></span
+                      ><span>Markdown to PDF</span></a
+                    >
+                  </li>
+                </ul>
+              </div>
+              <div>
+                <h3 class="fpc-mega-col-title">Convert from PDF</h3>
+                <ul class="fpc-mega-list">
+                  <li>
+                    <a href="{{baseUrl}}pdf-to-jpg.html" class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-pdf-to-jpg"
+                        aria-hidden="true"
+                      ></span
+                      ><span>PDF to JPG</span></a
+                    >
+                  </li>
+                  <li>
+                    <a href="{{baseUrl}}pdf-to-word.html" class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-pdf-to-word"
+                        aria-hidden="true"
+                      ></span
+                      ><span>PDF to WORD</span></a
+                    >
+                  </li>
+                  <li>
+                    <a href="{{baseUrl}}pdf-to-excel.html" class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-pdf-to-excel"
+                        aria-hidden="true"
+                      ></span
+                      ><span>PDF to EXCEL</span></a
+                    >
+                  </li>
+                  <li>
+                    <a href="{{baseUrl}}pdf-to-png.html" class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-pdf-to-png"
+                        aria-hidden="true"
+                      ></span
+                      ><span>PDF to PNG</span></a
+                    >
+                  </li>
+                  <li>
+                    <a href="{{baseUrl}}pdf-to-pdfa.html" class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-pdf-to-pdfa"
+                        aria-hidden="true"
+                      ></span
+                      ><span>PDF to PDF/A</span></a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="{{baseUrl}}extract-images.html"
+                      class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-extract-pdf-images"
+                        aria-hidden="true"
+                      ></span
+                      ><span>Extract Images</span></a
+                    >
+                  </li>
+                  <li>
+                    <a
+                      href="{{baseUrl}}pdf-to-markdown.html"
+                      class="fpc-mega-item"
+                      ><span
+                        class="fpc-svg-icon img-pdf-to-word"
+                        aria-hidden="true"
+                      ></span
+                      ><span>PDF to Markdown</span></a
+                    >
+                  </li>
+                </ul>
+              </div>
+            </div>
           </div>
         </div>
-        <a href="{{docsUrl}}" class="nav-link" data-i18n="nav.docs">Docs</a>
-        <a href="/blog" class="nav-link">Blog</a>
+
+        <div class="fpc-all-tools-wrap">
+          <button
+            id="fpc-all-tools-btn"
+            type="button"
+            class="fpc-ilove-link fpc-ilove-trigger"
+            aria-haspopup="true"
+            aria-expanded="false"
+            aria-controls="fpc-mega-menu"
+          >
+            <span class="fpc-grid-icon" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </span>
+            <span>ALL PDF TOOLS</span>
+            <svg
+              class="fpc-chevron"
+              width="12"
+              height="12"
+              viewBox="0 0 12 12"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M2.5 4.5L6 8L9.5 4.5"
+                stroke="currentColor"
+                stroke-width="1.6"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right-side Self-Hosted Info / Source -->
+    <div class="fpc-nav-right">
+      <a
+        href="https://github.com/alam00000/bentopdf/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="fpc-badge-pill"
+        title="BentoPDF Source Code (AGPL-3.0)"
+      >
+        <svg
+          width="15"
+          height="15"
+          viewBox="0 0 24 24"
+          fill="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+            clip-rule="evenodd"
+          />
+        </svg>
+        <span>Self-Hosted</span>
+      </a>
+    </div>
+
+    <!-- Mobile Hamburger Trigger -->
+    <button
+      id="mobile-menu-button"
+      type="button"
+      class="fpc-mobile-trigger"
+      aria-controls="fpc-mobile-drawer"
+      aria-expanded="false"
+      aria-label="Open menu"
+    >
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+      >
+        <path d="M4 6h16M4 12h16M4 18h16" />
+      </svg>
+    </button>
+  </nav>
+
+  <!-- 5-Column Mega-Menu ("All Tools") -->
+  <div id="fpc-mega-menu" class="fpc-mega-menu" hidden>
+    <div class="fpc-mega-inner">
+      <!-- Column 1: Convert to PDF -->
+      <div>
+        <h3 class="fpc-mega-col-title">Convert to PDF</h3>
+        <ul class="fpc-mega-list">
+          <li>
+            <a href="{{baseUrl}}word-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-word-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>Word to PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}excel-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-excel-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>Excel to PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}powerpoint-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-powerpoint-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>PowerPoint to PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}jpg-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-jpg-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>JPG to PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}png-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-jpg-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>PNG to PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}heic-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-jpg-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>HEIC to PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}image-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-jpg-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>Images to PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}odt-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-openoffice-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>OpenOffice to PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}epub-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-ebook-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>eBooks to PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}pages-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-iworks-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>iWork to PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}pub-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pub-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>Publisher to PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}txt-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-word-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>Text to PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}markdown-to-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-word-to-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>Markdown to PDF</span></a
+            >
+          </li>
+        </ul>
       </div>
 
-      <div class="hidden lg:flex items-center flex-shrink-0">
-        <a
-          href="https://github.com/alam00000/bentopdf/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 text-sm font-medium bg-gray-800 text-gray-200 border border-gray-600 pl-2.5 pr-3 py-1 rounded-full transition-colors duration-200 shadow-sm hover:shadow-md hover:bg-gray-700"
-        >
-          <svg
-            class="w-4 h-4 flex-shrink-0 text-gray-200"
-            fill="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-              clip-rule="evenodd"
-            />
-          </svg>
-          <span id="github-stars-desktop">-</span>
-        </a>
+      <!-- Column 2: Convert from PDF -->
+      <div>
+        <h3 class="fpc-mega-col-title">Convert from PDF</h3>
+        <ul class="fpc-mega-list">
+          <li>
+            <a href="{{baseUrl}}pdf-to-word.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-to-word"
+                aria-hidden="true"
+              ></span
+              ><span>PDF to Word</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}pdf-to-excel.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-to-excel"
+                aria-hidden="true"
+              ></span
+              ><span>PDF to Excel</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}pdf-to-jpg.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-to-jpg"
+                aria-hidden="true"
+              ></span
+              ><span>PDF to JPG</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}pdf-to-png.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-to-png"
+                aria-hidden="true"
+              ></span
+              ><span>PDF to PNG</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}extract-images.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-extract-pdf-images"
+                aria-hidden="true"
+              ></span
+              ><span>Extract PDF Images</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}pdf-to-pdfa.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-to-pdfa"
+                aria-hidden="true"
+              ></span
+              ><span>PDF to PDF/A</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}pdf-to-text.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-to-word"
+                aria-hidden="true"
+              ></span
+              ><span>PDF to Text</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}pdf-to-markdown.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-to-word"
+                aria-hidden="true"
+              ></span
+              ><span>PDF to Markdown</span></a
+            >
+          </li>
+        </ul>
       </div>
 
-      <!-- Mobile Hamburger Button -->
-      <div class="lg:hidden flex items-center gap-4">
-        <a
-          href="https://github.com/alam00000/bentopdf/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-flex items-center gap-1.5 text-sm font-medium bg-gray-800 text-gray-200 border border-gray-600 pl-2.5 pr-3 py-1 rounded-full transition-colors duration-200 shadow-sm hover:shadow-md hover:bg-gray-700"
-        >
-          <svg
-            class="w-4 h-4 flex-shrink-0 text-gray-200"
-            fill="currentColor"
-            viewBox="0 0 24 24"
-            aria-hidden="true"
-          >
-            <path
-              fill-rule="evenodd"
-              d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
-              clip-rule="evenodd"
-            />
-          </svg>
-          <span id="github-stars-mobile">-</span>
-        </a>
-        <button
-          id="mobile-menu-button"
-          type="button"
-          class="inline-flex items-center justify-center p-2 rounded-md text-gray-400 hover:text-white hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-inset focus:ring-indigo-500 transition-colors"
-          aria-controls="mobile-menu"
-          aria-expanded="false"
-        >
-          <span class="sr-only" data-i18n="nav.openMainMenu"
-            >Open main menu</span
-          >
-          <!-- Hamburger Icon -->
-          <svg
-            id="menu-icon"
-            class="block h-6 w-6"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M4 6h16M4 12h16M4 18h16"
-            />
-          </svg>
-          <!-- Close Icon -->
-          <svg
-            id="close-icon"
-            class="hidden h-6 w-6"
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            aria-hidden="true"
-          >
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              stroke-width="2"
-              d="M6 18L18 6M6 6l12 12"
-            />
-          </svg>
-        </button>
+      <!-- Column 3: Merge and Split -->
+      <div>
+        <h3 class="fpc-mega-col-title">Merge and Split</h3>
+        <ul class="fpc-mega-list">
+          <li>
+            <a href="{{baseUrl}}merge-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-merge"
+                aria-hidden="true"
+              ></span
+              ><span>Merge PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}split-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-split"
+                aria-hidden="true"
+              ></span
+              ><span>Split PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}extract-pages.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-split"
+                aria-hidden="true"
+              ></span
+              ><span>Extract Pages</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}organize-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-merge"
+                aria-hidden="true"
+              ></span
+              ><span>Organize &amp; Duplicate</span></a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Column 4: PDF Security -->
+      <div>
+        <h3 class="fpc-mega-col-title">PDF Security</h3>
+        <ul class="fpc-mega-list">
+          <li>
+            <a href="{{baseUrl}}protect-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-protect"
+                aria-hidden="true"
+              ></span
+              ><span>Protect PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}unlock-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-unlock-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>Unlock PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}edit-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-redact"
+                aria-hidden="true"
+              ></span
+              ><span>Redact &amp; Annotate</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}sanitize-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-protect"
+                aria-hidden="true"
+              ></span
+              ><span>Sanitize PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}sign-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-redact"
+                aria-hidden="true"
+              ></span
+              ><span>Sign PDF</span></a
+            >
+          </li>
+        </ul>
+      </div>
+
+      <!-- Column 5: PDF Tools -->
+      <div>
+        <h3 class="fpc-mega-col-title">PDF Tools</h3>
+        <ul class="fpc-mega-list">
+          <li>
+            <a href="{{baseUrl}}edit-pdf-text.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-converter"
+                aria-hidden="true"
+              ></span
+              ><span>Edit PDF Text</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}compress-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-compress"
+                aria-hidden="true"
+              ></span
+              ><span>Compress PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}delete-pages.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-delete-pages"
+                aria-hidden="true"
+              ></span
+              ><span>Delete PDF Pages</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}rotate-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-rotate-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>Rotate PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}flatten-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-flatten"
+                aria-hidden="true"
+              ></span
+              ><span>Flatten PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}repair-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-repair-pdf"
+                aria-hidden="true"
+              ></span
+              ><span>Repair PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}crop-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-print"
+                aria-hidden="true"
+              ></span
+              ><span>Crop PDF</span></a
+            >
+          </li>
+          <li>
+            <a href="{{baseUrl}}ocr-pdf.html" class="fpc-mega-item"
+              ><span
+                class="fpc-svg-icon img-pdf-converter"
+                aria-hidden="true"
+              ></span
+              ><span>OCR PDF</span></a
+            >
+          </li>
+        </ul>
       </div>
     </div>
   </div>
+</header>
 
-  <!-- Mobile Menu Dropdown -->
-  <div
-    id="mobile-menu"
-    class="hidden lg:hidden bg-gray-900 border-t border-white/10"
-  >
-    <div class="px-2 pt-2 pb-3 space-y-1 text-center">
-      <a href="/" class="mobile-nav-link" data-i18n="nav.home">Home</a>
-      <a href="/about" class="mobile-nav-link" data-i18n="nav.about">About</a>
-      <a href="/contact" class="mobile-nav-link" data-i18n="nav.contact"
-        >Contact</a
-      >
-      <a href="/licensing" class="mobile-nav-link" data-i18n="nav.licensing"
-        >Licensing</a
-      >
-      <button
-        id="mobile-products-button"
-        type="button"
-        class="mobile-nav-link mobile-products-trigger"
-        aria-expanded="false"
-        aria-controls="mobile-products-menu"
-      >
-        <span>Products</span>
-        <i data-lucide="chevron-down" class="mobile-products-chevron"></i>
+<!-- Mobile Accordion Drawer -->
+<div id="fpc-mobile-drawer" class="fpc-mobile-drawer" hidden>
+  <div class="fpc-mobile-drawer-head">
+    <a href="{{baseUrl}}" class="fpc-brand">
+      <img
+        src="{{baseUrl}}{{#if brandLogo}}{{brandLogo}}{{else}}images/favicon-no-bg.svg{{/if}}"
+        alt="{{#if brandName}}{{brandName}}{{else}}BentoPDF{{/if}} Logo"
+      />
+      <span>{{#if brandName}}{{brandName}}{{else}}BentoPDF{{/if}}</span>
+    </a>
+    <button
+      id="fpc-mobile-close"
+      type="button"
+      class="fpc-mobile-close"
+      aria-label="Close menu"
+    >
+      &times;
+    </button>
+  </div>
+
+  <div class="fpc-mobile-body">
+    <div class="fpc-acc-group">
+      <button type="button" class="fpc-acc-btn" aria-expanded="false">
+        <span>Convert to PDF</span>
+        <span class="fpc-acc-caret">▼</span>
       </button>
-      <div id="mobile-products-menu" class="mobile-products-menu" hidden>
-        <a href="/kura" class="mobile-nav-link">Kura</a>
-        <a href="/hyper-compress" class="mobile-nav-link">Hyper Compress</a>
+      <div class="fpc-acc-panel" hidden>
+        <a href="{{baseUrl}}word-to-pdf.html" class="fpc-mega-item"
+          >Word to PDF</a
+        >
+        <a href="{{baseUrl}}excel-to-pdf.html" class="fpc-mega-item"
+          >Excel to PDF</a
+        >
+        <a href="{{baseUrl}}powerpoint-to-pdf.html" class="fpc-mega-item"
+          >PowerPoint to PDF</a
+        >
+        <a href="{{baseUrl}}jpg-to-pdf.html" class="fpc-mega-item"
+          >JPG to PDF</a
+        >
+        <a href="{{baseUrl}}png-to-pdf.html" class="fpc-mega-item"
+          >PNG to PDF</a
+        >
+        <a href="{{baseUrl}}image-to-pdf.html" class="fpc-mega-item"
+          >Images to PDF</a
+        >
+        <a href="{{baseUrl}}heic-to-pdf.html" class="fpc-mega-item"
+          >HEIC to PDF</a
+        >
+        <a href="{{baseUrl}}txt-to-pdf.html" class="fpc-mega-item"
+          >Text to PDF</a
+        >
+        <a href="{{baseUrl}}markdown-to-pdf.html" class="fpc-mega-item"
+          >Markdown to PDF</a
+        >
+        <a href="{{baseUrl}}epub-to-pdf.html" class="fpc-mega-item"
+          >EPUB to PDF</a
+        >
       </div>
-      <a href="{{docsUrl}}" class="mobile-nav-link" data-i18n="nav.docs"
-        >Docs</a
-      >
-      <a href="/blog" class="mobile-nav-link">Blog</a>
+    </div>
+
+    <div class="fpc-acc-group">
+      <button type="button" class="fpc-acc-btn" aria-expanded="false">
+        <span>Convert from PDF</span>
+        <span class="fpc-acc-caret">▼</span>
+      </button>
+      <div class="fpc-acc-panel" hidden>
+        <a href="{{baseUrl}}pdf-to-word.html" class="fpc-mega-item"
+          >PDF to Word</a
+        >
+        <a href="{{baseUrl}}pdf-to-excel.html" class="fpc-mega-item"
+          >PDF to Excel</a
+        >
+        <a href="{{baseUrl}}pdf-to-jpg.html" class="fpc-mega-item"
+          >PDF to JPG</a
+        >
+        <a href="{{baseUrl}}pdf-to-png.html" class="fpc-mega-item"
+          >PDF to PNG</a
+        >
+        <a href="{{baseUrl}}extract-images.html" class="fpc-mega-item"
+          >Extract Images</a
+        >
+        <a href="{{baseUrl}}pdf-to-text.html" class="fpc-mega-item"
+          >PDF to Text</a
+        >
+        <a href="{{baseUrl}}pdf-to-markdown.html" class="fpc-mega-item"
+          >PDF to Markdown</a
+        >
+        <a href="{{baseUrl}}pdf-to-pdfa.html" class="fpc-mega-item"
+          >PDF to PDF/A</a
+        >
+      </div>
+    </div>
+
+    <div class="fpc-acc-group">
+      <button type="button" class="fpc-acc-btn" aria-expanded="false">
+        <span>Merge &amp; Split</span>
+        <span class="fpc-acc-caret">▼</span>
+      </button>
+      <div class="fpc-acc-panel" hidden>
+        <a href="{{baseUrl}}merge-pdf.html" class="fpc-mega-item">Merge PDF</a>
+        <a href="{{baseUrl}}split-pdf.html" class="fpc-mega-item">Split PDF</a>
+        <a href="{{baseUrl}}extract-pages.html" class="fpc-mega-item"
+          >Extract Pages</a
+        >
+        <a href="{{baseUrl}}delete-pages.html" class="fpc-mega-item"
+          >Delete Pages</a
+        >
+        <a href="{{baseUrl}}organize-pdf.html" class="fpc-mega-item"
+          >Organize &amp; Duplicate</a
+        >
+        <a href="{{baseUrl}}pdf-multi-tool.html" class="fpc-mega-item"
+          >PDF Multi Tool</a
+        >
+      </div>
+    </div>
+
+    <div class="fpc-acc-group">
+      <button type="button" class="fpc-acc-btn" aria-expanded="false">
+        <span>PDF Security</span>
+        <span class="fpc-acc-caret">▼</span>
+      </button>
+      <div class="fpc-acc-panel" hidden>
+        <a href="{{baseUrl}}protect-pdf.html" class="fpc-mega-item"
+          >Protect PDF</a
+        >
+        <a href="{{baseUrl}}unlock-pdf.html" class="fpc-mega-item"
+          >Unlock PDF</a
+        >
+        <a href="{{baseUrl}}flatten-pdf.html" class="fpc-mega-item"
+          >Flatten PDF</a
+        >
+        <a href="{{baseUrl}}sanitize-pdf.html" class="fpc-mega-item"
+          >Sanitize PDF</a
+        >
+        <a href="{{baseUrl}}remove-metadata.html" class="fpc-mega-item"
+          >Remove Metadata</a
+        >
+        <a href="{{baseUrl}}sign-pdf.html" class="fpc-mega-item">Sign PDF</a>
+      </div>
+    </div>
+
+    <div class="fpc-acc-group">
+      <button type="button" class="fpc-acc-btn" aria-expanded="false">
+        <span>PDF Tools</span>
+        <span class="fpc-acc-caret">▼</span>
+      </button>
+      <div class="fpc-acc-panel" hidden>
+        <a href="{{baseUrl}}edit-pdf-text.html" class="fpc-mega-item"
+          >Edit PDF Text</a
+        >
+        <a href="{{baseUrl}}edit-pdf.html" class="fpc-mega-item">PDF Editor</a>
+        <a href="{{baseUrl}}compress-pdf.html" class="fpc-mega-item"
+          >Compress PDF</a
+        >
+        <a href="{{baseUrl}}rotate-pdf.html" class="fpc-mega-item"
+          >Rotate PDF</a
+        >
+        <a href="{{baseUrl}}crop-pdf.html" class="fpc-mega-item">Crop PDF</a>
+        <a href="{{baseUrl}}ocr-pdf.html" class="fpc-mega-item">OCR PDF</a>
+        <a href="{{baseUrl}}add-watermark.html" class="fpc-mega-item"
+          >Add Watermark</a
+        >
+        <a href="{{baseUrl}}repair-pdf.html" class="fpc-mega-item"
+          >Repair PDF</a
+        >
+      </div>
     </div>
   </div>
-</nav>
-{{/if}}
+</div>
